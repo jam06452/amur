@@ -9,7 +9,7 @@ defmodule Amur.Providers.Strava do
   ## Configuration
 
   Sends the client secret in the request body
-  (`auth_method: :client_secret_post`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `read_all,profile:read_all`.
 
@@ -33,7 +33,7 @@ defmodule Amur.Providers.Strava do
       token_url: "/oauth/token",
       user_url: "/athlete",
       authorization_params: [scope: "read_all,profile:read_all"],
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 

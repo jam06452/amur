@@ -8,7 +8,7 @@ defmodule Amur.Providers.Discord do
   ## Configuration
 
   Sends the client secret in the request body
-  (`auth_method: :client_secret_post`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `identify email`.
 
@@ -31,7 +31,7 @@ defmodule Amur.Providers.Discord do
       token_url: "/oauth2/token",
       user_url: "/users/@me",
       authorization_params: [scope: "identify email"],
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 

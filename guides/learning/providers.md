@@ -1,6 +1,6 @@
 # Providers
 
-Amur ships with 24 built-in providers. Each one is a thin wrapper around the
+Amur ships with 23 built-in providers. Each one is a thin wrapper around the
 corresponding [Assent](https://github.com/pow-auth/assent) strategy: it supplies
 the provider's endpoints and default scopes, and normalizes the provider's user
 response into Amur's common shape.
@@ -21,7 +21,6 @@ response into Amur's common shape.
 | [GitLab](https://docs.gitlab.com/ee/integration/oauth_provider.html) | `:gitlab` | `Assent.Strategy.Gitlab` | `email profile` |
 | [Google](https://developers.google.com/identity/protocols/oauth2) | `:google` | `Assent.Strategy.Google` | `email profile` |
 | [Hack Club](https://auth.hackclub.com/docs/oauth-guide) | `:hackclub` | `Assent.Strategy.OAuth2` | `email slack_id name` |
-| [Instagram](https://developers.facebook.com/docs/instagram-basic-display-api/getting-started) | `:instagram` | `Assent.Strategy.Instagram` | `user_profile` |
 | [LINE](https://developers.line.biz/en/docs/line-login/integrate-line-login/) | `:line` | `Assent.Strategy.LINE` | `email profile` |
 | [LinkedIn](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2) | `:linkedin` | `Assent.Strategy.Linkedin` | `profile email` |
 | [Slack](https://api.slack.com/authentication/oauth-v2) | `:slack` | `Assent.Strategy.Slack` | `openid email profile` |
@@ -87,7 +86,7 @@ Some providers need more than a client ID and secret:
 
 - **Telegram** requires `bot_token`, `origin`, and `return_to` at runtime. Its
   `base_config/0` is empty, so everything comes from your config.
-- **Zitadel** uses `client_authentication_method: "none"` with PKCE
+- **Zitadel** uses `client_authentication_method: :none` with PKCE
   (`code_verifier: true`), since it is a public client.
 - **Apple** and **Azure AD** use `response_mode: "form_post"`, so the callback
   arrives as a `POST` body rather than query parameters. Amur's router handles
@@ -131,7 +130,6 @@ return `:uid`; the rest vary.
 | GitLab | `sub` | ✓ | ✓ | ✓ | |
 | Google | `sub` | ✓ | ✓ | ✓ | |
 | Hack Club | `identity.id` | `identity.primary_email` | `first_name last_name` | — | `slack_id` |
-| Instagram | `sub` | — | `preferred_username` or `name` | — | |
 | LINE | `sub` | ✓ | ✓ | ✓ | |
 | LinkedIn | `sub` | ✓ | ✓ | ✓ | |
 | Slack | `sub` | ✓ | ✓ | ✓ | |

@@ -52,7 +52,7 @@ defmodule Amur.ConfigTest do
     assert :github in providers
     assert :zitadel in providers
     assert providers == Enum.sort(providers)
-    assert length(providers) == 24
+    assert length(providers) == 23
   end
 
   test "resolve/1 returns unknown for unconfigured atom" do

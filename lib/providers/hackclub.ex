@@ -8,7 +8,7 @@ defmodule Amur.Providers.HackClub do
   ## Configuration
 
   Sends the client secret in the request body
-  (`auth_method: :client_secret_post`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `email slack_id name`.
 
@@ -36,7 +36,7 @@ defmodule Amur.Providers.HackClub do
       authorize_url: "/oauth/authorize",
       token_url: "/oauth/token",
       user_url: "/api/v1/me",
-      auth_method: :client_secret_post,
+      client_authentication_method: :client_secret_post,
       authorization_params: [scope: "email slack_id name"]
     ]
   end

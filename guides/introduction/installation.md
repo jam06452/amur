@@ -6,9 +6,9 @@ for you, or manually if you prefer to wire everything yourself.
 
 ## Requirements
 
-- Elixir `~> 1.15`
-- [Plug](https://hex.pm/packages/plug) `>= 0.0.0` (installed as a dependency)
-- [Assent](https://hex.pm/packages/assent) `~> 0.3` (installed as a dependency)
+- Elixir `~> 1.18` and OTP 26 or later
+- [Plug](https://hex.pm/packages/plug) `>= 1.20.4` (installed as a dependency)
+- [Assent](https://hex.pm/packages/assent) `~> 0.4` (installed as a dependency)
 
 Amur works with Phoenix and with a standalone `Plug.Router`. Phoenix is not a
 dependency.

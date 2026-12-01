@@ -9,7 +9,7 @@ defmodule Amur.Providers.Stripe do
   ## Configuration
 
   Sends the client secret in the request body
-  (`auth_method: :client_secret_post`).
+  (`client_authentication_method: :client_secret_post`).
 
   Sets no default scope; Stripe relies on its own defaults.
 
@@ -31,7 +31,7 @@ defmodule Amur.Providers.Stripe do
       authorize_url: "https://connect.stripe.com/oauth/authorize",
       token_url: "https://connect.stripe.com/oauth/token",
       user_url: "/v1/account",
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 

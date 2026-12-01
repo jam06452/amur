@@ -9,7 +9,7 @@ defmodule Amur.Providers.Spotify do
   ## Configuration
 
   Sends the client secret in the request body
-  (`auth_method: :client_secret_post`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `user-read-email`.
 
@@ -32,7 +32,7 @@ defmodule Amur.Providers.Spotify do
       token_url: "https://accounts.spotify.com/api/token",
       user_url: "/me",
       authorization_params: [scope: "user-read-email"],
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 

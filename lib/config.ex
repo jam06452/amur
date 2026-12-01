@@ -28,7 +28,6 @@ defmodule Amur.Config do
     gitlab: Amur.Providers.Gitlab,
     google: Amur.Providers.Google,
     hackclub: Amur.Providers.HackClub,
-    instagram: Amur.Providers.Instagram,
     line: Amur.Providers.LINE,
     linkedin: Amur.Providers.Linkedin,
     slack: Amur.Providers.Slack,

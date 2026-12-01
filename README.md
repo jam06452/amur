@@ -17,7 +17,7 @@ authentication and user data management up to your application.
 - Plug-native, works with Phoenix or standalone Plug
 - State & PKCE, handled automatically
 - Stateless by default, temporary OAuth state is cleared from session after the callback
-- 24 built-in [providers](#built-in-providers)
+- 23 built-in [providers](#built-in-providers)
 - Normalized users, the same data format across providers
 - Custom providers, add providers that aren't built in
 - Telemetry, observe the OAuth flow with `:telemetry`
@@ -87,7 +87,6 @@ Amur ships with support for the following providers:
 - [GitLab](https://docs.gitlab.com/ee/integration/oauth_provider.html)
 - [Google](https://developers.google.com/identity/protocols/oauth2)
 - [Hack Club](https://auth.hackclub.com/docs/oauth-guide)
-- [Instagram](https://developers.facebook.com/docs/instagram-basic-display-api/getting-started)
 - [LINE](https://developers.line.biz/en/docs/line-login/integrate-line-login/)
 - [LinkedIn](https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2)
 - [Slack](https://api.slack.com/authentication/oauth-v2)
@@ -122,7 +121,7 @@ defmodule MyApp.Auth.CustomProvider do
       base_url: "https://api.example.com",
       client_id: System.fetch_env!("CUSTOM_CLIENT_ID"),
       client_secret: System.fetch_env!("CUSTOM_CLIENT_SECRET"),
-      auth_method: :client_secret_post,
+      client_authentication_method: :client_secret_post,
       authorize_url: "/oauth/authorize",
       token_url: "/oauth/token",
       user_url: "/user"

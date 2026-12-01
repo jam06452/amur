@@ -11,7 +11,7 @@ defmodule Amur.Providers.Apple do
   because `Amur.Controller.callback/2` receives the merged params.
 
   The client secret is sent in the request body
-  (`client_authentication_method: "client_secret_post"`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `email`.
 
@@ -41,7 +41,7 @@ defmodule Amur.Providers.Apple do
       base_url: "https://appleid.apple.com",
       include_unverified_name: true,
       authorization_params: [scope: "email", response_mode: "form_post"],
-      client_authentication_method: "client_secret_post"
+      client_authentication_method: :client_secret_post
     ]
   end
 

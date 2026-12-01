@@ -95,6 +95,30 @@ A new `--page` flag records the application name shown in the sign-in page headi
 mix igniter.install amur --provider github,google,discord --page
 ```
 
+## Assent 0.4 and Dependency Updates
+
+Amur now requires Assent `~> 0.4`, Plug `>= 1.20.4` (for EEF-CVE-2026-120287, a multipart
+`:length` limit bypass in `Plug.Parsers.MULTIPART`), Telemetry `~> 1.4`, and, optionally,
+Igniter `~> 0.9`. Assent 0.4 has breaking changes that reach Amur users:
+
+- **Instagram provider removed.** Meta discontinued the Instagram Basic Display API and Assent 0.4
+  dropped `Assent.Strategy.Instagram`, so `:instagram` and `Amur.Providers.Instagram` are gone.
+  Amur now ships 23 providers.
+- **Failure reasons renamed.** `:on_failure` callbacks that match on Assent errors must use the new
+  names: `Assent.CallbackError` is now `Assent.Strategy.CallbackError` (the OAuth `error` code moved
+  from `:error` to `params["error"]`), `Assent.CallbackCSRFError` is now
+  `Assent.Strategy.CallbackCSRFError`, and `Assent.ServerUnreachableError` is now
+  `Assent.HTTPAdapter.ServerUnreachableError`. Some messages changed wording, for example Telegram's
+  "authorization request has an invalid hash". Telemetry `:reason` values are unchanged.
+- **`client_authentication_method` replaces `auth_method`.** Built-in providers now set
+  `client_authentication_method` with atom values (`:client_secret_post`, `:none`). Assent still
+  accepts `auth_method` and string values in custom providers and config overrides, but logs a
+  deprecation warning.
+- **OAuth 1.0 sessions store the request token.** The session now holds `oauth_token` as well as
+  `oauth_token_secret`, and the callback requires both. A Twitter sign-in started before upgrading
+  fails with `:invalid_session_params` and has to be restarted.
+- **Elixir 1.18 / OTP 26** is now the minimum, as required by Assent 0.4.
+
 ## Documentation
 
 The README content moved into a `guides/` tree and is now published with ExDoc, with `overview` as

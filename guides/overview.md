@@ -19,7 +19,7 @@ battle-tested library and Amur focuses on the Plug integration.
 - **Stateless by default** — Amur keeps no database, no ETS table, and no
   background processes. The only state is the short-lived session entry for the
   in-flight handshake.
-- **24 built-in providers** — see [Providers](providers.html) for the full list.
+- **23 built-in providers** — see [Providers](providers.html) for the full list.
 - **Normalized users** — the same map shape across every provider, with
   provider-specific fields passed through.
 - **Custom providers** — add any OAuth 2.0 or OAuth 1.0 provider that isn't

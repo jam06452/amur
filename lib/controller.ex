@@ -19,7 +19,7 @@ defmodule Amur.Controller do
 
   import Plug.Conn
 
-  alias Assent.Strategy.Telegram
+  alias Assent.Strategy.{CallbackCSRFError, CallbackError, Telegram}
   alias Plug.Conn.Query
 
   @doc """
@@ -101,7 +101,7 @@ defmodule Amur.Controller do
 
   The callback consumes and immediately removes the session parameters saved
   by `request/2`, validates the required handshake value (`state` for OAuth 2.0,
-  or the request token secret for OAuth 1.0), and passes them with the callback
+  or the request token and its secret for OAuth 1.0), and passes them with the callback
   parameters to the provider strategy. On success, the provider user is
   normalized and sent to the configured `:on_success`
   callback together with the token (`nil` for Telegram's signed login data).
@@ -176,7 +176,7 @@ defmodule Amur.Controller do
         {:ok, %{user: user, token: nil}}
       end
     else
-      {:error, Assent.CallbackCSRFError.exception(key: "amur_state")}
+      {:error, CallbackCSRFError.exception(key: "amur_state")}
     end
   end
 
@@ -272,7 +272,7 @@ defmodule Amur.Controller do
 
       case Enum.find(fields, &(Map.has_key?(params, &1) and not is_binary(params[&1]))) do
         nil -> :ok
-        "state" -> {:error, Assent.CallbackCSRFError.exception(key: "state")}
+        "state" -> {:error, CallbackCSRFError.exception(key: "state")}
         _field -> malformed_callback("Malformed OAuth callback parameters")
       end
     else
@@ -280,7 +280,8 @@ defmodule Amur.Controller do
     end
   end
 
-  defp malformed_callback(message), do: {:error, Assent.CallbackError.exception(message: message)}
+  defp malformed_callback(message),
+    do: {:error, CallbackError.exception(message: message)}
 
   # Builds the `:stop` metadata. `strategy` is included only when the provider
   # resolved far enough to know it, so a handler can rely on the key being
@@ -363,14 +364,23 @@ defmodule Amur.Controller do
     if uses_map?, do: normalize_session_params(session_params), else: session_params
   end
 
-  # OAuth 1.0 binds the callback with the request token secret instead of state.
+  # OAuth 1.0 binds the callback with the request token and its secret instead
+  # of state. Assent compares the callback's `oauth_token` against the session's
+  # and reads both keys directly, so a session missing either (for example one
+  # started before Assent 0.4 stored the token) must fail here rather than raise.
   defp validate_session_params(session_params, strategy) do
     oauth1? =
       strategy == Assent.Strategy.OAuth or
         Assent.Strategy.OAuth.Base in strategy_behaviours(strategy)
 
-    key = if oauth1?, do: :oauth_token_secret, else: :state
-    validate_session_param(session_params, key)
+    keys = if oauth1?, do: [:oauth_token, :oauth_token_secret], else: [:state]
+
+    Enum.reduce_while(keys, :ok, fn key, :ok ->
+      case validate_session_param(session_params, key) do
+        :ok -> {:cont, :ok}
+        error -> {:halt, error}
+      end
+    end)
   end
 
   # Inspect persisted behaviour metadata inside the span, after resolution.

@@ -19,7 +19,7 @@ has it.
 | **Scope** | OAuth handshake + Plug integration | OAuth protocol only | OAuth handshake + Plug integration | Full authentication system |
 | **Plug-native** | Yes | No (library, no router) | Yes (a plug) | Yes |
 | **Phoenix required** | No | No | No | No, but Phoenix-oriented |
-| **Providers built in** | 24 | 23 + 3 base strategies | 1 core, ~125 strategy packages | Via Assent |
+| **Providers built in** | 23 | 22 + 3 base strategies | 1 core, ~125 strategy packages | Via Assent |
 | **Provider packaging** | One library | One library | Separate package per provider | One library |
 | **Normalized user** | Amur's flat map | OIDC standard claims | `Ueberauth.Auth` struct | Pow's user schema |
 | **Creates users** | No | No | No | Yes |
@@ -79,13 +79,13 @@ dependency per provider, and configure them as
 
 The differences that matter in practice:
 
-- **One dependency vs. many.** Amur bundles 24 providers in a single library, so
+- **One dependency vs. many.** Amur bundles 23 providers in a single library, so
   adding a provider is a config change, not a new dependency. Überauth's
   per-provider packages mean you track a version per provider, and their
   maintenance varies — several popular strategies have not been updated in years.
 - **Provider coverage.** Überauth's ecosystem is wider overall (Okta, Cognito,
   Keycloak, CAS, SAML-adjacent strategies, and more), because anyone can publish
-  a strategy. Amur covers the 24 most common providers and lets you add the rest
+  a strategy. Amur covers the 23 most common providers and lets you add the rest
   with the `Amur.Provider` behaviour.
 - **User shape.** Überauth hands you a `%Ueberauth.Auth{}` struct with nested
   `info`, `credentials`, and `extra` fields, assigned to `conn.assigns.ueberauth_auth`.
@@ -149,7 +149,7 @@ Amur is a good fit when:
 
 - you want OAuth login in a Plug or Phoenix app **without** adopting a full
   authentication system,
-- your providers are among the 24 built in, or you are happy to define a custom
+- your providers are among the 23 built in, or you are happy to define a custom
   provider module,
 - you want state and PKCE handled for you, with no server-side store,
 - you want a normalized user map and the raw token, and you will handle user

@@ -7,7 +7,7 @@ defmodule Amur.Providers.Linkedin do
   ## Configuration
 
   Sends the client secret in the request body
-  (`client_authentication_method: "client_secret_post"`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `profile email`.
 
@@ -27,7 +27,7 @@ defmodule Amur.Providers.Linkedin do
     [
       base_url: "https://www.linkedin.com/oauth",
       authorization_params: [scope: "profile email"],
-      client_authentication_method: "client_secret_post"
+      client_authentication_method: :client_secret_post
     ]
   end
 

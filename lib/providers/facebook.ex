@@ -8,7 +8,7 @@ defmodule Amur.Providers.Facebook do
   ## Configuration
 
   Sends the client secret in the request body
-  (`auth_method: :client_secret_post`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `email`.
 
@@ -31,7 +31,7 @@ defmodule Amur.Providers.Facebook do
       token_url: "/oauth/access_token",
       user_url: "/me",
       authorization_params: [scope: "email"],
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 

@@ -8,7 +8,7 @@ defmodule Amur.Providers.Gitlab do
   ## Configuration
 
   Sends the client secret in the request body
-  (`client_authentication_method: "client_secret_post"`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `email profile`.
 
@@ -28,7 +28,7 @@ defmodule Amur.Providers.Gitlab do
     [
       base_url: "https://gitlab.com",
       authorization_params: [scope: "email profile"],
-      client_authentication_method: "client_secret_post"
+      client_authentication_method: :client_secret_post
     ]
   end
 

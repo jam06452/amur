@@ -9,7 +9,7 @@ defmodule Amur.Providers.Zitadel do
   ## Configuration
 
   Zitadel is treated as a public client: no client secret is sent
-  (`client_authentication_method: "none"`) and PKCE is enabled
+  (`client_authentication_method: :none`) and PKCE is enabled
   (`code_verifier: true`).
 
   Default scope: `email profile`.
@@ -29,7 +29,7 @@ defmodule Amur.Providers.Zitadel do
   def base_config do
     [
       authorization_params: [scope: "email profile"],
-      client_authentication_method: "none",
+      client_authentication_method: :none,
       code_verifier: true
     ]
   end

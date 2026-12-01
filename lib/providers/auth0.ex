@@ -9,7 +9,7 @@ defmodule Amur.Providers.Auth0 do
   ## Configuration
 
   Sends the client secret in the request body
-  (`client_authentication_method: "client_secret_post"`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `email profile`.
 
@@ -28,7 +28,7 @@ defmodule Amur.Providers.Auth0 do
   def base_config do
     [
       authorization_params: [scope: "email profile"],
-      client_authentication_method: "client_secret_post"
+      client_authentication_method: :client_secret_post
     ]
   end
 

@@ -7,7 +7,7 @@ defmodule Amur.Providers.Slack do
   ## Configuration
 
   Sends the client secret in the request body
-  (`client_authentication_method: "client_secret_post"`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `openid email profile`.
 
@@ -27,7 +27,7 @@ defmodule Amur.Providers.Slack do
     [
       base_url: "https://slack.com",
       authorization_params: [scope: "openid email profile"],
-      client_authentication_method: "client_secret_post"
+      client_authentication_method: :client_secret_post
     ]
   end
 

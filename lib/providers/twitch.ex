@@ -11,7 +11,7 @@ defmodule Amur.Providers.Twitch do
   via the `claims` authorization parameter.
 
   Sends the client secret in the request body
-  (`client_authentication_method: "client_secret_post"`).
+  (`client_authentication_method: :client_secret_post`).
 
   ## Normalized user
 
@@ -33,7 +33,7 @@ defmodule Amur.Providers.Twitch do
         claims:
           "{\"id_token\":{\"email\":null,\"email_verified\":null,\"picture\":null,\"preferred_username\":null}}"
       ],
-      client_authentication_method: "client_secret_post"
+      client_authentication_method: :client_secret_post
     ]
   end
 

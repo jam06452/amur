@@ -90,13 +90,16 @@ defmodule Amur.Telemetry do
 
   def sanitize_reason({:error, reason}), do: sanitize_reason(reason)
 
-  # Assent reports a state mismatch as an `Assent.CallbackCSRFError`.
-  def sanitize_reason(%{__struct__: Assent.CallbackCSRFError}), do: :state_mismatch
+  # Assent reports a state mismatch as an `Assent.Strategy.CallbackCSRFError`.
+  def sanitize_reason(%{__struct__: Assent.Strategy.CallbackCSRFError}), do: :state_mismatch
 
   # The provider declined the request, usually because the user cancelled. Assent
-  # carries the OAuth error code in `:error` on a `CallbackError`.
-  def sanitize_reason(%{__struct__: Assent.CallbackError, error: "access_denied"}),
-    do: :access_denied
+  # carries the OAuth error code in `:params` (as `"error"`) on a `CallbackError`.
+  def sanitize_reason(%{
+        __struct__: Assent.Strategy.CallbackError,
+        params: %{"error" => "access_denied"}
+      }),
+      do: :access_denied
 
   # OAuth 1.0 (Twitter) reports a cancellation as a `CallbackError` with no
   # `:error` code, only this message, so the code alone would misclassify it as a
@@ -106,12 +109,12 @@ defmodule Amur.Telemetry do
   # `:provider_error`. Matching `error: nil` instead would be too broad: Telegram
   # also raises `CallbackError` without an `:error` code for unrelated failures.
   def sanitize_reason(%{
-        __struct__: Assent.CallbackError,
-        message: "The user denied the authorization request"
+        __struct__: Assent.Strategy.CallbackError,
+        message: "user denied the authorization request"
       }),
       do: :access_denied
 
-  def sanitize_reason(%{__struct__: Assent.CallbackError}), do: :provider_error
+  def sanitize_reason(%{__struct__: Assent.Strategy.CallbackError}), do: :provider_error
 
   # Transport-level failures, which are worth distinguishing from a provider
   # that answered with an error. Adapter failures raised through
@@ -119,7 +122,8 @@ defmodule Amur.Telemetry do
   # `:timeout`) are wrapped in this struct, so matching it here covers them; the
   # raw terms never reach Amur. `Mint` is only a transitive dependency, so
   # matching its structs directly would also be a latent compile-order hazard.
-  def sanitize_reason(%{__struct__: Assent.ServerUnreachableError}), do: :network_error
+  def sanitize_reason(%{__struct__: Assent.HTTPAdapter.ServerUnreachableError}),
+    do: :network_error
 
   def sanitize_reason(_reason), do: :provider_error
 end

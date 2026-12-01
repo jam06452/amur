@@ -11,7 +11,7 @@ defmodule Amur.Providers.AzureAD do
   because `Amur.Controller.callback/2` receives the merged params.
 
   Sends the client secret in the request body
-  (`client_authentication_method: "client_secret_post"`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `email profile`.
 
@@ -30,7 +30,7 @@ defmodule Amur.Providers.AzureAD do
   def base_config do
     [
       authorization_params: [scope: "email profile", response_mode: "form_post"],
-      client_authentication_method: "client_secret_post"
+      client_authentication_method: :client_secret_post
     ]
   end
 

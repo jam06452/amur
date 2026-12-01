@@ -11,7 +11,7 @@ defmodule Amur.Providers.HackClubTest do
     assert config[:authorize_url] == "/oauth/authorize"
     assert config[:token_url] == "/oauth/token"
     assert config[:user_url] == "/api/v1/me"
-    assert config[:auth_method] == :client_secret_post
+    assert config[:client_authentication_method] == :client_secret_post
     assert config[:authorization_params] == [scope: "email slack_id name"]
   end
 

@@ -9,7 +9,7 @@ defmodule Amur.Providers.VK do
   ## Configuration
 
   Sends the client secret in the request body
-  (`auth_method: :client_secret_post`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `email`.
 
@@ -32,7 +32,7 @@ defmodule Amur.Providers.VK do
       token_url: "https://oauth.vk.com/access_token",
       user_url: "/method/users.get",
       authorization_params: [scope: "email"],
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 

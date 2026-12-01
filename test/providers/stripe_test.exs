@@ -7,11 +7,11 @@ defmodule Amur.Providers.StripeTest do
     assert Stripe.strategy() == Assent.Strategy.Stripe
   end
 
-  test "base_config/0 includes base_url and auth_method" do
+  test "base_config/0 includes base_url and client_authentication_method" do
     config = Stripe.base_config()
 
     assert Keyword.get(config, :base_url) == "https://api.stripe.com/"
-    assert Keyword.get(config, :auth_method) == :client_secret_post
+    assert Keyword.get(config, :client_authentication_method) == :client_secret_post
   end
 
   test "normalize_user/1 returns normalized map with only uid and email" do

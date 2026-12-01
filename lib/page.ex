@@ -77,7 +77,6 @@ defmodule Amur.Page do
     gitlab: "GitLab",
     google: "Google",
     hackclub: "Hack Club",
-    instagram: "Instagram",
     line: "LINE",
     linkedin: "LinkedIn",
     slack: "Slack",

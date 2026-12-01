@@ -9,7 +9,7 @@ defmodule Amur.Providers.DigitalOcean do
   ## Configuration
 
   Sends the client secret in the request body
-  (`auth_method: :client_secret_post`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `read write`.
 
@@ -32,7 +32,7 @@ defmodule Amur.Providers.DigitalOcean do
       token_url: "https://cloud.digitalocean.com/v1/oauth/token",
       user_url: "/v2/account",
       authorization_params: [scope: "read write", response_type: "code"],
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 

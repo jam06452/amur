@@ -155,8 +155,8 @@ defmodule Amur.ControllerTest do
         |> Amur.Controller.callback(params)
 
       if field == "state",
-        do: assert_receive({:failure, %Assent.CallbackCSRFError{key: "state"}}),
-        else: assert_receive({:failure, %Assent.CallbackError{}})
+        do: assert_receive({:failure, %Assent.Strategy.CallbackCSRFError{key: "state"}}),
+        else: assert_receive({:failure, %Assent.Strategy.CallbackError{}})
 
       assert Plug.Conn.get_session(conn, :amur_session_params) == nil
       refute_receive {:success, _context}, 0
@@ -177,10 +177,12 @@ defmodule Amur.ControllerTest do
 
       conn =
         Plug.Test.conn(:get, "/")
-        |> Plug.Test.init_test_session(%{amur_session_params: %{oauth_token_secret: "secret"}})
+        |> Plug.Test.init_test_session(%{
+          amur_session_params: %{oauth_token: "token", oauth_token_secret: "secret"}
+        })
         |> Amur.Controller.callback(params)
 
-      assert_receive {:failure, %Assent.CallbackError{}}
+      assert_receive {:failure, %Assent.Strategy.CallbackError{}}
       assert Plug.Conn.get_session(conn, :amur_session_params) == nil
       refute_receive {:success, _context}, 0
     end
@@ -199,6 +201,7 @@ defmodule Amur.ControllerTest do
     redirected = Amur.Controller.request(conn, %{"provider" => "twitter"})
 
     assert Plug.Conn.get_session(redirected, :amur_session_params) == %{
+             oauth_token: "request-token",
              oauth_token_secret: "request-secret"
            }
 
@@ -232,7 +235,11 @@ defmodule Amur.ControllerTest do
           %{},
           %{state: "expected"},
           %{oauth_token_secret: ""},
-          %{oauth_token_secret: 1}
+          %{oauth_token_secret: 1},
+          %{oauth_token_secret: "secret"},
+          %{oauth_token: "token"},
+          %{oauth_token: "", oauth_token_secret: "secret"},
+          %{oauth_token: 1, oauth_token_secret: "secret"}
         ] do
       conn =
         Plug.Test.conn(:get, "/")
@@ -349,7 +356,7 @@ defmodule Amur.ControllerTest do
           "user" => user
         })
 
-      assert_receive {:failure, %Assent.CallbackError{}}
+      assert_receive {:failure, %Assent.Strategy.CallbackError{}}
       assert Plug.Conn.get_session(conn, :amur_session_params) == nil
       refute_receive {:success, _context}, 0
     end
@@ -373,7 +380,7 @@ defmodule Amur.ControllerTest do
           "amur_state" => provided_state
         })
 
-      assert_receive {:failure, %Assent.CallbackCSRFError{key: "amur_state"}}
+      assert_receive {:failure, %Assent.Strategy.CallbackCSRFError{key: "amur_state"}}
       assert Plug.Conn.get_session(conn, :amur_session_params) == nil
       refute_receive {:success, _context}, 0
     end
@@ -427,7 +434,9 @@ defmodule Amur.ControllerTest do
     conn = Amur.Controller.callback(conn, params)
 
     assert_receive {:failure,
-                    %Assent.CallbackError{message: "Authorization request has an invalid hash"}}
+                    %Assent.Strategy.CallbackError{
+                      message: "authorization request has an invalid hash"
+                    }}
 
     assert Plug.Conn.get_session(conn, :amur_session_params) == nil
 
@@ -460,7 +469,7 @@ defmodule Amur.ControllerTest do
         })
         |> Amur.Controller.callback(params)
 
-      assert_receive {:failure, %Assent.CallbackError{}}
+      assert_receive {:failure, %Assent.Strategy.CallbackError{}}
       assert Plug.Conn.get_session(conn, :amur_session_params) == nil
     end
   end
@@ -504,7 +513,7 @@ defmodule Amur.ControllerTest do
           "init_data" => init_data
         })
 
-      assert_receive {:failure, %Assent.CallbackError{}}
+      assert_receive {:failure, %Assent.Strategy.CallbackError{}}
       assert Plug.Conn.get_session(conn, :amur_session_params) == nil
     end
   end
@@ -693,7 +702,11 @@ defmodule Amur.ControllerTest do
       body =
         case URI.parse(url).path do
           "/oauth/request_token" ->
-            %{"oauth_token" => "request-token", "oauth_token_secret" => "request-secret"}
+            %{
+              "oauth_token" => "request-token",
+              "oauth_token_secret" => "request-secret",
+              "oauth_callback_confirmed" => "true"
+            }
 
           "/oauth/access_token" ->
             %{"oauth_token" => "access-token", "oauth_token_secret" => "access-secret"}
@@ -853,7 +866,7 @@ defmodule Amur.ControllerTest do
   test "Telegram reports missing mini app data and unsupported channels" do
     for {channel, message} <- [
           {:web_mini_app, "init_data"},
-          {:unsupported, "Invalid `:authorization_channel` value"}
+          {:unsupported, "invalid `:authorization_channel` value"}
         ] do
       configure_telegram()
       [{:telegram, config}] = Application.get_env(:amur, :providers)

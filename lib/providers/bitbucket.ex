@@ -9,7 +9,7 @@ defmodule Amur.Providers.Bitbucket do
   ## Configuration
 
   Sends the client secret in the request body
-  (`auth_method: :client_secret_post`).
+  (`client_authentication_method: :client_secret_post`).
 
   Default scope: `account email`.
 
@@ -32,7 +32,7 @@ defmodule Amur.Providers.Bitbucket do
       token_url: "https://bitbucket.org/site/oauth2/access_token",
       user_url: "/user",
       authorization_params: [scope: "account email"],
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 

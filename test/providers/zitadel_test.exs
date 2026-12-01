@@ -11,7 +11,7 @@ defmodule Amur.Providers.ZitadelTest do
     config = Zitadel.base_config()
 
     assert Keyword.get(config, :authorization_params) == [scope: "email profile"]
-    assert Keyword.get(config, :client_authentication_method) == "none"
+    assert Keyword.get(config, :client_authentication_method) == :none
     assert Keyword.get(config, :code_verifier) == true
   end
 

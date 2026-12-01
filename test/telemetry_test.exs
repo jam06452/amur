@@ -2,7 +2,8 @@ defmodule Amur.TelemetryTest do
   use ExUnit.Case, async: false
 
   alias Amur.Telemetry
-  alias Assent.Strategy.Twitter
+  alias Assent.HTTPAdapter.{HTTPRequest, ServerUnreachableError}
+  alias Assent.Strategy.{CallbackCSRFError, CallbackError, Twitter}
 
   @handler_id "amur-telemetry-test"
 
@@ -529,11 +530,14 @@ defmodule Amur.TelemetryTest do
     end
 
     test "categorizes Assent error structs" do
-      assert Telemetry.sanitize_reason(Assent.CallbackCSRFError.exception(key: "state")) ==
+      assert Telemetry.sanitize_reason(CallbackCSRFError.exception(key: "state")) ==
                :state_mismatch
 
       assert Telemetry.sanitize_reason(
-               Assent.CallbackError.exception(message: "denied", error: "access_denied")
+               CallbackError.exception(
+                 message: "denied",
+                 params: %{"error" => "access_denied"}
+               )
              ) == :access_denied
 
       # OAuth 1.0 (Twitter) reports a cancellation with no `:error` code, only a
@@ -544,7 +548,7 @@ defmodule Amur.TelemetryTest do
 
       assert Telemetry.sanitize_reason(twitter_denial) == :access_denied
 
-      assert Telemetry.sanitize_reason(Assent.CallbackError.exception(message: "other")) ==
+      assert Telemetry.sanitize_reason(CallbackError.exception(message: "other")) ==
                :provider_error
     end
 
@@ -553,17 +557,23 @@ defmodule Amur.TelemetryTest do
       # is the shape Amur actually sees for a transport error, whatever the
       # underlying adapter (Mint, :httpc, ...) reported in `:reason`.
       assert Telemetry.sanitize_reason(
-               Assent.ServerUnreachableError.exception(
+               ServerUnreachableError.exception(
                  http_adapter: Assent.HTTPAdapter.Httpc,
-                 request_url: "https://example.com",
+                 request: %HTTPRequest{
+                   method: :get,
+                   url: "https://example.com"
+                 },
                  reason: :timeout
                )
              ) == :network_error
 
       assert Telemetry.sanitize_reason(
-               Assent.ServerUnreachableError.exception(
+               ServerUnreachableError.exception(
                  http_adapter: Assent.HTTPAdapter.Httpc,
-                 request_url: "https://example.com",
+                 request: %HTTPRequest{
+                   method: :get,
+                   url: "https://example.com"
+                 },
                  reason: %{__struct__: Mint.TransportError, reason: :closed}
                )
              ) == :network_error

@@ -8,7 +8,7 @@ defmodule Amur.Providers.Basecamp do
   ## Configuration
 
   Uses the `web_server` authorization type and sends the client secret in the
-  request body (`auth_method: :client_secret_post`).
+  request body (`client_authentication_method: :client_secret_post`).
 
   Sets no default scope; Basecamp relies on its own defaults.
 
@@ -31,7 +31,7 @@ defmodule Amur.Providers.Basecamp do
       token_url: "/authorization/token",
       user_url: "/authorization.json",
       authorization_params: [type: "web_server"],
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 

@@ -8,9 +8,9 @@ defmodule Amur.MixProject do
     [
       app: :amur,
       version: @version,
-      elixir: "~> 1.15",
+      elixir: "~> 1.18",
       description:
-        "OAuth 2.0 and OAuth 1.0 authentication for Elixir Plug and Phoenix applications, with PKCE, state protection, and 24 providers.",
+        "OAuth 2.0 and OAuth 1.0 authentication for Elixir Plug and Phoenix applications, with PKCE, state protection, and 23 providers.",
       aliases: aliases(),
       cli: cli(),
       elixirc_options: [warnings_as_errors: true],

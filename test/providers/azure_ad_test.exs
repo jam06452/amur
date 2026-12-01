@@ -15,7 +15,7 @@ defmodule Amur.Providers.AzureADTest do
              response_mode: "form_post"
            ]
 
-    assert Keyword.get(config, :client_authentication_method) == "client_secret_post"
+    assert Keyword.get(config, :client_authentication_method) == :client_secret_post
   end
 
   test "normalize_user/1 returns normalized map" do

@@ -18,7 +18,7 @@ defmodule MyApp.Auth.CustomProvider do
       base_url: "https://api.example.com",
       client_id: System.fetch_env!("CUSTOM_CLIENT_ID"),
       client_secret: System.fetch_env!("CUSTOM_CLIENT_SECRET"),
-      auth_method: :client_secret_post,
+      client_authentication_method: :client_secret_post,
       authorize_url: "/oauth/authorize",
       token_url: "/oauth/token",
       user_url: "/user"
@@ -71,7 +71,7 @@ Typical keys for an OAuth 2.0 provider:
 | `token_url` | Where the code is exchanged for a token. |
 | `user_url` | Where the user profile is fetched. |
 | `authorization_params` | Extra query parameters, including `scope`. |
-| `auth_method` | How an OAuth 2.0 client authenticates at the token endpoint (for example, `:client_secret_post`). OIDC strategies use `client_authentication_method` instead. |
+| `client_authentication_method` | How the client authenticates at the token endpoint (for example, `:client_secret_post`, or `:none` for public clients). Assent 0.4 deprecates the older `auth_method` key and string values. |
 
 The exact key names depend on the Assent strategy. Reading a built-in provider
 module's `base_config/0` is the best reference — see
@@ -173,7 +173,7 @@ defmodule MyApp.Auth.Acme do
       token_url: "/token",
       user_url: "/api/me",
       authorization_params: [scope: "openid email profile"],
-      auth_method: :client_secret_post
+      client_authentication_method: :client_secret_post
     ]
   end
 
