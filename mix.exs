@@ -111,10 +111,10 @@ defmodule Amur.MixProject do
 
   defp deps do
     [
-      {:assent, "~> 0.3"},
-      {:plug, ">= 0.0.0"},
-      {:telemetry, "~> 1.1"},
-      {:igniter, "~> 0.8.4", optional: true},
+      {:assent, "~> 0.4"},
+      {:plug, ">= 1.20.4"},
+      {:telemetry, "~> 1.4"},
+      {:igniter, "~> 0.9", optional: true},
 
       # Test & Dev
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
