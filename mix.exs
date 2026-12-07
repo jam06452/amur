@@ -86,6 +86,7 @@ defmodule Amur.MixProject do
         Amur.User
       ],
       Telemetry: [
+        Amur.Met,
         Amur.Telemetry.Events
       ]
     ]

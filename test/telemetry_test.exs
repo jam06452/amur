@@ -246,6 +246,37 @@ defmodule Amur.TelemetryTest do
     end
   end
 
+  test "the supervised metrics collector records callback successes, failures and exceptions" do
+    start_supervised!(Amur.Met)
+    minute = div(System.system_time(:second), 60) * 60
+
+    Amur.Controller.callback(callback_conn(), %{"provider" => "fake"})
+    Amur.Controller.callback(callback_conn(%{}), %{"provider" => "fake"})
+
+    Application.put_env(:amur, :providers, fake: Amur.TelemetryTest.RaisingProvider)
+
+    assert_raise RuntimeError, "boom", fn ->
+      Amur.Controller.callback(callback_conn(), %{"provider" => "fake"})
+    end
+
+    current = div(System.system_time(:second), 60) * 60
+
+    assert [point] =
+             Amur.Met.summary(
+               provider: :fake,
+               from: DateTime.from_unix!(minute),
+               until: DateTime.from_unix!(current + 60),
+               include_current: true
+             )
+
+    assert point.callbacks.successful == 1
+    assert point.callbacks.failed == 1
+    assert point.callbacks.exceptions == 1
+    assert point.callbacks.failure_reasons == %{invalid_session_params: 1}
+    assert point.callbacks.latency_ms.count == 1
+    assert point.callbacks.error_rate == 2 / 3
+  end
+
   describe "span boundary" do
     test "the success callback runs outside the callback span" do
       test_pid = self()

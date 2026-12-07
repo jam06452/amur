@@ -127,3 +127,29 @@ unchanged so that your error handling sees the failure it would have seen
 without telemetry; it may embed values from the failing call. Do not log
 `:exception` metadata wholesale or forward it to a third party without filtering
 it first.
+
+## Collecting OAuth metrics
+
+Add `Amur.Met` to your application's supervision tree to keep per-provider
+OAuth metrics in memory. Use `{Amur.Met, retention: 120}` to keep 120
+completed minutes plus the current minute. The default is 60 completed minutes.
+
+Use `Amur.Met.summary/1` for totals or `Amur.Met.timeslice/1` for a time
+series. For example, this query produces five-minute points for GitHub:
+
+```elixir
+Amur.Met.timeslice(
+  provider: :github,
+  from: ~U[2026-12-07 15:00:00Z],
+  until: ~U[2026-12-07 16:00:00Z],
+  every: 300
+)
+```
+
+Label callback successes as **OAuth callback success**. The callback span
+covers Amur's OAuth work up to the point where it invokes the host application.
+Use `partial` to mark the live point and `coverage` to show gaps. An empty
+covered point has zero counts and nil latency estimates. An overflow
+percentile can be displayed as **>60 s**. The callback error rate includes
+ordinary failures and exceptions. Show failure reasons alongside it so users
+can see cancellations such as `:access_denied`.
