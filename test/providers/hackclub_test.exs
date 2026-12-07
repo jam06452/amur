@@ -35,7 +35,7 @@ defmodule Amur.Providers.HackClubTest do
            }
   end
 
-  test "preserves the provider's empty-name behavior for missing names" do
-    assert HackClub.normalize_user(%{"identity" => %{"id" => "1"}}).name == " "
+  test "returns nil for missing names" do
+    assert HackClub.normalize_user(%{"identity" => %{"id" => "1"}}).name == nil
   end
 end

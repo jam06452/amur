@@ -89,8 +89,10 @@ Some providers need more than a client ID and secret:
 - **Zitadel** uses `client_authentication_method: :none` with PKCE
   (`code_verifier: true`), since it is a public client.
 - **Apple** and **Azure AD** use `response_mode: "form_post"`, so the callback
-  arrives as a `POST` body rather than query parameters. Amur's router handles
-  this because `Amur.Controller.callback/2` receives the merged params.
+  arrives as a cross-site `POST` body rather than query parameters. Amur parses
+  the body, but Phoenix's `:browser` pipeline rejects the `POST` (CSRF
+  protection) and a `SameSite=Lax` session cookie is not sent with it. See
+  [Form POST callbacks](oauth_flow.html#form-post-callbacks) for the setup.
 
 ## Normalized users
 

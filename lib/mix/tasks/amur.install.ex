@@ -556,9 +556,11 @@ if Code.ensure_loaded?(Igniter) do
         |> Enum.each(fn line ->
           case String.split(line, "=", parts: 2) do
             [key, val] ->
-              key = String.trim(key)
+              key = key |> String.trim() |> String.replace_prefix("export ", "")
               val = val |> String.trim() |> String.trim("\\"")
-              System.put_env(key, val)
+
+              # Variables already set (for example by the platform) take precedence.
+              if System.get_env(key) == nil, do: System.put_env(key, val)
 
             _ ->
               :ok
@@ -669,6 +671,7 @@ if Code.ensure_loaded?(Igniter) do
       igniter
       |> Igniter.add_notice(notice)
       |> maybe_add_telegram_notice(providers, opts)
+      |> maybe_add_form_post_notice(providers, opts)
     end
 
     defp flow_next_step(_provider, _opts, :not_mounted) do
@@ -688,6 +691,26 @@ if Code.ensure_loaded?(Igniter) do
         "Open the sign-in page at:\n         /auth"
       else
         "Initiate an OAuth flow at:\n         /auth/#{provider}"
+      end
+    end
+
+    # Apple and Azure AD return the result as a cross-site form POST. A Phoenix
+    # `:browser` pipeline rejects it (CSRF protection), and a `SameSite=Lax`
+    # session cookie is not sent with it, so the callback needs its own setup.
+    defp maybe_add_form_post_notice(igniter, providers, opts) do
+      form_post = Enum.filter(providers, &(&1 in [:apple, :azure_ad]))
+
+      if form_post != [] && opts[:config] != false && not page_only?(opts) do
+        Igniter.add_notice(
+          igniter,
+          "#{Enum.map_join(form_post, " and ", &inspect/1)} send the callback as a cross-site form POST. " <>
+            "Phoenix's :browser pipeline rejects it (CSRF protection), and a SameSite=Lax session cookie " <>
+            "is not sent with it. Route /auth/:provider/callback through a pipeline without " <>
+            ":protect_from_forgery and use a SameSite=None; Secure session cookie. " <>
+            "See https://hexdocs.pm/amur/oauth_flow.html#form-post-callbacks"
+        )
+      else
+        igniter
       end
     end
 

@@ -41,7 +41,7 @@ defmodule Amur.Providers.VK do
     %{
       uid: user["sub"],
       email: user["email"],
-      name: "#{user["given_name"]} #{user["family_name"]}",
+      name: Amur.User.full_name([user["given_name"], user["family_name"]]),
       avatar: user["picture"]
     }
   end

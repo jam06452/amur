@@ -7,8 +7,12 @@ defmodule Amur.Providers.AzureAD do
   ## Configuration
 
   Uses `response_mode: "form_post"`, so the callback arrives as a `POST` body
-  rather than query parameters. Amur's router handles this transparently
-  because `Amur.Controller.callback/2` receives the merged params.
+  rather than query parameters.
+  Amur's router parses the form body, but the host application must let the
+  cross-site `POST` through: route the callback through a pipeline without
+  `:protect_from_forgery`, and send the session cookie with
+  `SameSite=None; Secure`. See the
+  [Form POST callbacks](oauth_flow.html#form-post-callbacks) guide.
 
   Sends the client secret in the request body
   (`client_authentication_method: :client_secret_post`).

@@ -86,7 +86,12 @@ defmodule Amur.Config do
   # request parameters from growing the VM atom table. Atom names are resolved
   # against configured custom modules and built-in providers. Unknown names
   # return `{:error, :unknown_provider}`.
-  def resolve(provider) when is_binary(provider) do
+  #
+  # `mount` is the path `Amur.Router` is mounted at, used to build the default
+  # `:redirect_uri`. It defaults to `/auth`, the documented mount point.
+  def resolve(provider, mount \\ "/auth")
+
+  def resolve(provider, mount) when is_binary(provider) do
     # Only the atom conversion is guarded: `String.to_existing_atom/1` raises
     # `ArgumentError` for a name that is not already an atom, which is the
     # unknown-provider case. Rescuing the whole pipeline would also swallow an
@@ -96,14 +101,14 @@ defmodule Amur.Config do
     # resolution, so a provider behaves the same whether it is named by a
     # binary or an atom.
     case to_existing_atom(provider) do
-      {:ok, atom} -> resolve(atom)
+      {:ok, atom} -> resolve(atom, mount)
       :error -> {:error, :unknown_provider}
     end
   end
 
-  def resolve(provider) when is_atom(provider) do
+  def resolve(provider, mount) when is_atom(provider) do
     case provider_module(provider) do
-      {:ok, module} -> build_config(module, provider)
+      {:ok, module} -> build_config(module, provider, mount)
       :error -> {:error, :unknown_provider}
     end
   end
@@ -111,7 +116,7 @@ defmodule Amur.Config do
   # A malformed request parameter (for example `?provider[]=x`, which Plug parses
   # as a list) is not a provider name, so it fails cleanly rather than raising a
   # `FunctionClauseError` from the guards above.
-  def resolve(_provider), do: {:error, :unknown_provider}
+  def resolve(_provider, _mount), do: {:error, :unknown_provider}
 
   # The single source of truth for "which module serves this provider name".
   #
@@ -142,7 +147,7 @@ defmodule Amur.Config do
     ArgumentError -> :error
   end
 
-  defp build_config(module, provider) do
+  defp build_config(module, provider, mount) do
     configured_providers = Application.get_env(:amur, :providers, [])
     base_url = Application.get_env(:amur, :base_url, "")
     credentials = Keyword.get(configured_providers, provider, [])
@@ -156,7 +161,7 @@ defmodule Amur.Config do
       module.base_config()
       |> Keyword.merge(credentials)
       |> Keyword.put(:strategy, module.strategy())
-      |> Keyword.put_new(:redirect_uri, "#{base_url}/auth/#{provider}/callback")
+      |> Keyword.put_new(:redirect_uri, "#{base_url}#{mount}/#{provider}/callback")
       |> merge_scopes(scopes)
 
     {:ok, {module, config}}

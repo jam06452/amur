@@ -41,7 +41,9 @@ defmodule Amur.Providers.Strava do
   def normalize_user(user) do
     %{
       uid: user["sub"],
-      name: user["preferred_username"] || "#{user["given_name"]} #{user["family_name"]}",
+      name:
+        user["preferred_username"] ||
+          Amur.User.full_name([user["given_name"], user["family_name"]]),
       avatar: user["picture"]
     }
   end

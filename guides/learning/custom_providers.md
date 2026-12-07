@@ -148,10 +148,6 @@ to its bundled icon if one exists, and otherwise renders no icon. `use
 Amur.Provider` provides a default `logo/0` returning `:error`, so you only need
 to define it when you want an icon.
 
-The page logo shown above the heading also falls back to the first provider that
-has an icon, so a custom provider's logo is used there too when it is the first
-one.
-
 ## A worked example
 
 A provider that speaks plain OAuth 2.0 with a custom user shape:

@@ -7,8 +7,12 @@ defmodule Amur.Providers.Apple do
   ## Configuration
 
   Uses `response_mode: "form_post"`, so Apple delivers the callback as a `POST`
-  body rather than query parameters. Amur's router handles this transparently
-  because `Amur.Controller.callback/2` receives the merged params.
+  body rather than query parameters.
+  Amur's router parses the form body, but the host application must let the
+  cross-site `POST` through: route the callback through a pipeline without
+  `:protect_from_forgery`, and send the session cookie with
+  `SameSite=None; Secure`. See the
+  [Form POST callbacks](oauth_flow.html#form-post-callbacks) guide.
 
   The client secret is sent in the request body
   (`client_authentication_method: :client_secret_post`).
@@ -25,7 +29,7 @@ defmodule Amur.Providers.Apple do
   >
   > Apple only includes `given_name`/`family_name` on the very first
   > authorization for a given app. On subsequent sign-ins `:name` will be
-  > `" "` (an empty join), so persist the name from the first callback.
+  > `nil`, so persist the name from the first callback.
   > The name is unverified browser input. Set `include_unverified_name: false`
   > in the provider credentials to omit it; identity claims come from the signed token.
   """
@@ -50,7 +54,7 @@ defmodule Amur.Providers.Apple do
     %{
       uid: user["sub"],
       email: user["email"],
-      name: "#{user["given_name"]} #{user["family_name"]}",
+      name: Amur.User.full_name([user["given_name"], user["family_name"]]),
       avatar: nil
     }
   end

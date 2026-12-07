@@ -807,10 +807,10 @@ defmodule Amur.ControllerTest do
     configure_apple()
 
     for {user, name} <- [
-          {nil, " "},
-          {%{"email" => "forged@example.com"}, " "},
-          {%{"name" => %{"firstName" => "Alice"}}, "Alice "},
-          {%{"name" => %{"lastName" => "Smith"}}, " Smith"}
+          {nil, nil},
+          {%{"email" => "forged@example.com"}, nil},
+          {%{"name" => %{"firstName" => "Alice"}}, "Alice"},
+          {%{"name" => %{"lastName" => "Smith"}}, "Smith"}
         ] do
       params = %{"provider" => "apple", "state" => "expected", "code" => "code"}
       params = if user, do: Map.put(params, "user", Jason.encode!(user)), else: params
@@ -844,7 +844,7 @@ defmodule Amur.ControllerTest do
       "user" => Jason.encode!(%{"name" => %{"firstName" => "Alice"}})
     })
 
-    assert_receive {:success, %{user: %{name: " ", uid: "authenticated-user"}}}
+    assert_receive {:success, %{user: %{name: nil, uid: "authenticated-user"}}}
   end
 
   test "Telegram accepts integer timestamps with a valid signature" do

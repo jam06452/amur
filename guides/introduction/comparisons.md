@@ -25,7 +25,7 @@ has it.
 | **Creates users** | No | No | No | Yes |
 | **Manages sessions** | No | No | No | Yes |
 | **Database** | None | None | None | Required |
-| **State & PKCE** | Handled for you | You wire it up | Per strategy | Handled |
+| **State & PKCE** | State handled, PKCE per provider | You wire it up | Per strategy | Handled |
 | **Sign-in page** | Bundled (optional) | No | No | No |
 | **Igniter installer** | Yes | No | No | No |
 

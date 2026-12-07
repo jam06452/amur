@@ -47,21 +47,11 @@ defmodule Amur.Providers.Telegram do
 
   @impl true
   def normalize_user(user) do
-    given_name = user["given_name"]
-    family_name = user["family_name"]
-
-    name =
-      if given_name || family_name do
-        [given_name, family_name]
-        |> Enum.filter(&(&1 not in [nil, ""]))
-        |> Enum.join(" ")
-      else
-        user["preferred_username"]
-      end
-
     %{
       uid: user["sub"],
-      name: name,
+      name:
+        Amur.User.full_name([user["given_name"], user["family_name"]]) ||
+          user["preferred_username"],
       avatar: user["picture"]
     }
   end

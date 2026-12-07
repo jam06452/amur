@@ -14,7 +14,7 @@ battle-tested library and Amur focuses on the Plug integration.
 
 - **Plug-native** — works with Phoenix or a standalone `Plug.Router`, with no
   Phoenix dependency.
-- **State and PKCE, handled automatically** — the OAuth handshake parameters are
+- **State handled automatically, PKCE per provider** — the OAuth handshake parameters are
   stored in the session and cleared once the callback completes.
 - **Stateless by default** — Amur keeps no database, no ETS table, and no
   background processes. The only state is the short-lived session entry for the

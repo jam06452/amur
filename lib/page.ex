@@ -32,10 +32,13 @@ defmodule Amur.Page do
   import Plug.Conn
 
   @templates_dir Path.join([:code.priv_dir(:amur), "templates"])
-  @static_dir Path.join([:code.priv_dir(:amur), "static"])
   @template Path.join(@templates_dir, "sign_in.html.eex")
 
   @external_resource @template
+
+  # Static assets are read at runtime. A release moves Amur's `priv/` away from
+  # the `_build` path that exists at compile time, so that path cannot be baked in.
+  defp static_dir, do: Application.app_dir(:amur, "priv/static")
 
   # Stands in for the mount point while the body is rendered and cached. It is
   # replaced per request, so the cached body is independent of where the router
@@ -66,28 +69,15 @@ defmodule Amur.Page do
   # because it contains an underscore or because the brand uses specific
   # capitalisation. Providers not listed here fall back to title case.
   @provider_labels %{
-    auth0: "Auth0",
     azure_ad: "Azure AD",
-    basecamp: "Basecamp",
-    bitbucket: "Bitbucket",
     digital_ocean: "DigitalOcean",
-    discord: "Discord",
-    facebook: "Facebook",
     github: "GitHub",
     gitlab: "GitLab",
-    google: "Google",
     hackclub: "Hack Club",
     line: "LINE",
     linkedin: "LinkedIn",
-    slack: "Slack",
-    spotify: "Spotify",
-    strava: "Strava",
-    stripe: "Stripe",
-    telegram: "Telegram",
-    twitch: "Twitch",
     twitter: "Twitter (X)",
-    vk: "VK",
-    zitadel: "Zitadel"
+    vk: "VK"
   }
 
   @doc """
@@ -110,7 +100,7 @@ defmodule Amur.Page do
 
       providers ->
         body =
-          cached_body(providers, app_name(), logo(providers))
+          cached_body(providers, app_name(), logo())
           |> String.replace(@base_placeholder, base_path(conn))
 
         conn
@@ -277,7 +267,7 @@ defmodule Amur.Page do
     if relative == "" do
       :error
     else
-      file = Path.join(@static_dir, relative)
+      file = Path.join(static_dir(), relative)
 
       if File.regular?(file), do: {:ok, file}, else: :error
     end
@@ -315,7 +305,7 @@ defmodule Amur.Page do
   # in its own form: a `{:path, url}` logo stays an image rather than being
   # wrapped as SVG, so it keeps the page-logo styling instead of its intrinsic
   # size.
-  defp logo(_providers) do
+  defp logo do
     case resolve_logo(Application.get_env(:amur, :logo)) do
       :error -> :none
       resolved -> resolved
@@ -345,5 +335,5 @@ defmodule Amur.Page do
     end
   end
 
-  defp asset_file(provider), do: Path.join(@static_dir, "#{provider}.svg")
+  defp asset_file(provider), do: Path.join(static_dir(), "#{provider}.svg")
 end

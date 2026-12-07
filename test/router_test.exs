@@ -40,6 +40,33 @@ defmodule Amur.RouterTest do
     assert conn.query_params == %{"return_to" => "/home"}
   end
 
+  test "builds the redirect URI from the mount point" do
+    previous_base_url = Application.get_env(:amur, :base_url)
+    Application.put_env(:amur, :base_url, "https://app.test")
+    Application.put_env(:amur, :providers, github: [client_id: "id", client_secret: "secret"])
+
+    on_exit(fn ->
+      if is_nil(previous_base_url),
+        do: Application.delete_env(:amur, :base_url),
+        else: Application.put_env(:amur, :base_url, previous_base_url)
+    end)
+
+    redirect_uri = fn script_name ->
+      conn =
+        Plug.Test.conn(:get, "/github")
+        |> Plug.Test.init_test_session(%{})
+        |> Map.merge(%{script_name: script_name, path_info: ["github"]})
+        |> Amur.Router.call([])
+
+      [location] = Plug.Conn.get_resp_header(conn, "location")
+      URI.decode_query(URI.parse(location).query)["redirect_uri"]
+    end
+
+    assert redirect_uri.(["login"]) == "https://app.test/login/github/callback"
+    assert redirect_uri.(["auth"]) == "https://app.test/auth/github/callback"
+    assert redirect_uri.([]) == "https://app.test/auth/github/callback"
+  end
+
   test "GET callback route passes query params and clears session" do
     conn =
       Plug.Test.conn(:get, "/auth/router/callback?code=abc")

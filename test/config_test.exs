@@ -81,6 +81,13 @@ defmodule Amur.ConfigTest do
     assert config[:redirect_uri] == "/auth/custom/callback"
   end
 
+  test "resolve/2 builds the redirect URI from the given mount point" do
+    Application.put_env(:amur, :providers, custom: Amur.ConfigTest.CustomProvider)
+
+    assert {:ok, {_module, config}} = Amur.Config.resolve("custom", "/login")
+    assert config[:redirect_uri] == "/login/custom/callback"
+  end
+
   test "resolve/1 returns unknown for custom provider not in config" do
     Application.put_env(:amur, :providers, [])
     assert {:error, :unknown_provider} = Amur.Config.resolve(:custom)

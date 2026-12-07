@@ -94,11 +94,44 @@ defmodule Mix.Tasks.Amur.InstallProviderCredentialsTest do
     assert status == 0, output
     for key <- env_keys, do: assert(Enum.any?(notices, &String.contains?(&1, key)))
     assert Enum.any?(notices, &String.contains?(&1, "preserving amur_state"))
+
+    assert Enum.any?(
+             notices,
+             &String.contains?(&1, ":apple send the callback as a cross-site form POST")
+           )
   end
 end
 
 defmodule Mix.Tasks.Amur.InstallDotenvTest do
   use Amur.Test.InstallHelpers, async: true
+
+  @tag :tmp_dir
+  test "the generated dotenv loader keeps set variables and accepts export lines",
+       %{tmp_dir: tmp_dir} do
+    igniter = apply_install(["--app", "sample", "--yes"])
+    runtime_path = Path.join(tmp_dir, "runtime.exs")
+    File.write!(runtime_path, igniter.assigns[:test_files]["config/runtime.exs"])
+
+    File.write!(
+      Path.join(tmp_dir, ".env"),
+      "GITHUB_CLIENT_ID=from-dotenv\nexport GITHUB_CLIENT_SECRET=secret\n"
+    )
+
+    script = """
+    providers = Config.Reader.read!(hd(System.argv()), env: :prod)[:amur][:providers]
+    "from-platform" = providers[:github][:client_id]
+    "secret" = providers[:github][:client_secret]
+    """
+
+    {output, status} =
+      System.cmd(System.find_executable("elixir"), ["-e", script, runtime_path],
+        cd: tmp_dir,
+        env: [{"GITHUB_CLIENT_ID", "from-platform"}, {"GITHUB_CLIENT_SECRET", nil}],
+        stderr_to_stdout: true
+      )
+
+    assert status == 0, output
+  end
 
   @tag :tmp_dir
   test "an existing dotenv loader runs before newly generated credentials", %{tmp_dir: tmp_dir} do

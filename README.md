@@ -15,7 +15,7 @@ provider-specific configuration, and user normalization while leaving
 authentication and user data management up to your application.
 
 - Plug-native, works with Phoenix or standalone Plug
-- State & PKCE, handled automatically
+- State protection handled automatically, PKCE available per provider
 - Stateless by default, temporary OAuth state is cleared from session after the callback
 - 23 built-in [providers](#built-in-providers)
 - Normalized users, the same data format across providers
@@ -181,7 +181,7 @@ config :amur,
 
 | Key | Required | Description |
 |---|---|---|
-| `base_url` | no | Base URL used to build the `redirect_uri` (`#{base_url}/auth/:provider/callback`). Defaults to `""`. |
+| `base_url` | no | Base URL used to build the `redirect_uri` (`#{base_url}<mount>/:provider/callback`, where `<mount>` is where `Amur.Router` is mounted, normally `/auth`). Defaults to `""`. |
 | `providers` | yes | Keyword list of provider configurations. Each key is a provider name, each value is either a keyword list of credentials or a custom provider module. |
 | `on_success` | yes | A `{module, function, args}` MFA tuple or a function capture of arity 2, called with `(conn, %{user: normalized_user, token: token})`. |
 | `on_failure` | no | Same format as `on_success`, called with `(conn, reason)`. Defaults to a redirect to `/`. |

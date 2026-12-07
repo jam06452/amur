@@ -20,25 +20,14 @@
         <h1 class="amur-title">Sign in to <%= Plug.HTML.html_escape(app_name) %></h1>
         <p class="amur-divider">Choose an account to continue</p>
 
-        <%= if length(providers) <= 2 do %>
-          <nav class="amur-providers--list" aria-label="Sign-in providers">
-            <%= for provider <- providers do %>
-              <a class="amur-provider" href="<%= base %>/<%= provider %>">
-                <span class="amur-provider-icon" aria-hidden="true"><%= icon.(provider) %></span>
-                <span>Continue with <%= label.(provider) %></span>
-              </a>
-            <% end %>
-          </nav>
-        <% else %>
-          <nav class="amur-providers--grid" aria-label="Sign-in providers">
-            <%= for provider <- providers do %>
-              <a class="amur-provider" href="<%= base %>/<%= provider %>">
-                <span class="amur-provider-icon" aria-hidden="true"><%= icon.(provider) %></span>
-                <span>Continue with <%= label.(provider) %></span>
-              </a>
-            <% end %>
-          </nav>
-        <% end %>
+        <nav class="amur-providers--<%= if length(providers) <= 2, do: "list", else: "grid" %>" aria-label="Sign-in providers">
+          <%= for provider <- providers do %>
+            <a class="amur-provider" href="<%= base %>/<%= provider %>">
+              <span class="amur-provider-icon" aria-hidden="true"><%= icon.(provider) %></span>
+              <span>Continue with <%= label.(provider) %></span>
+            </a>
+          <% end %>
+        </nav>
       </section>
     </main>
   </body>

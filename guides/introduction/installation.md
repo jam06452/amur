@@ -204,7 +204,8 @@ end
 
 ### 5. Register the callback URL with your provider
 
-The redirect URI Amur sends is built from `:base_url`:
+The redirect URI Amur sends is built from `:base_url` and the router's mount
+point (`/auth` by default):
 
 ```
 #{base_url}/auth/:provider/callback

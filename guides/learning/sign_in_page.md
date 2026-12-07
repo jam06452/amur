@@ -72,7 +72,7 @@ button labels are fixed English strings.
 
 ## Logo
 
-By default the page shows the first configured provider's icon. Supply your own
+By default the page shows no logo above the heading. Supply your own
 logo with the `:logo` key, in any of these forms.
 
 A path to an image your application serves:
@@ -108,13 +108,8 @@ config :amur, logo: "priv/static/images/logo.svg"  # inlined
 config :amur, logo: "/images/logo.svg"             # served by your app
 ```
 
-A missing or unreadable file falls back to the provider icon rather than failing
-the page. Inline SVG inherits the page's text colour, so it adapts to light and
+A missing or unreadable file shows no logo rather than failing the page. Inline SVG inherits the page's text colour, so it adapts to light and
 dark mode automatically.
-
-The fallback provider icon is the first configured provider that has one, which
-includes a custom provider's [`logo/0`](custom_providers.html#logo0-optional)
-when it is implemented.
 
 ## Assets
 

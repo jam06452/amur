@@ -43,6 +43,12 @@ defmodule Amur.Providers.TelegramTest do
     refute Map.has_key?(normalized, :email)
   end
 
+  test "normalize_user/1 falls back to preferred_username when name parts are blank" do
+    user = %{"sub" => "789", "given_name" => "", "preferred_username" => "ada"}
+
+    assert Telegram.normalize_user(user).name == "ada"
+  end
+
   test "normalize_user/1 does not include email in the normalized map" do
     user = %{
       "sub" => "789",

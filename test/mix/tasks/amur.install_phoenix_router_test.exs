@@ -38,6 +38,7 @@ defmodule Mix.Tasks.Amur.InstallPhoenixRouterTest do
 
     assert Enum.any?(notices, &String.contains?(&1, "Open the sign-in page at"))
     refute Enum.any?(notices, &String.contains?(&1, "Mount Amur.Router in your router"))
+    refute Enum.any?(notices, &String.contains?(&1, "form POST"))
   end
 
   test "does not add a second forward when the router already mounts Amur" do

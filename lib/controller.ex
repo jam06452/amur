@@ -54,7 +54,7 @@ defmodule Amur.Controller do
   end
 
   defp do_request(conn, provider) do
-    case Amur.Config.resolve(provider) do
+    case Amur.Config.resolve(provider, mount_path(conn)) do
       {:ok, {_module, config}} ->
         strategy = Keyword.fetch!(config, :strategy)
 
@@ -133,8 +133,8 @@ defmodule Amur.Controller do
     end
   end
 
-  defp do_callback(_conn, provider, session_params, params) do
-    case Amur.Config.resolve(provider) do
+  defp do_callback(conn, provider, session_params, params) do
+    case Amur.Config.resolve(provider, mount_path(conn)) do
       {:ok, {module, config}} ->
         strategy = Keyword.fetch!(config, :strategy)
         normalized_params = normalize_session_params(session_params)
@@ -254,17 +254,7 @@ defmodule Amur.Controller do
   defp valid_timestamp?(_value), do: false
 
   defp validate_assent_params(strategy, params) do
-    known_strategy? =
-      strategy in [Assent.Strategy.OAuth, Assent.Strategy.OAuth2, Assent.Strategy.OIDC] or
-        Enum.any?(strategy_behaviours(strategy), fn behaviour ->
-          behaviour in [
-            Assent.Strategy.OAuth.Base,
-            Assent.Strategy.OAuth2.Base,
-            Assent.Strategy.OIDC.Base
-          ]
-        end)
-
-    if known_strategy? do
+    if strategy_family(strategy) != :other do
       fields =
         ~w(state code error error_description error_reason error_uri oauth_token oauth_verifier denied)
 
@@ -282,6 +272,13 @@ defmodule Amur.Controller do
 
   defp malformed_callback(message),
     do: {:error, CallbackError.exception(message: message)}
+
+  # The path `Amur.Router` is mounted at, recorded by Plug's `forward` in
+  # `script_name`, so the redirect URI matches the routes the router serves.
+  # When the controller is called without a forward (an empty `script_name`),
+  # the documented `/auth` mount point is assumed.
+  defp mount_path(%Plug.Conn{script_name: []}), do: "/auth"
+  defp mount_path(%Plug.Conn{script_name: segments}), do: "/" <> Enum.join(segments, "/")
 
   # Builds the `:stop` metadata. `strategy` is included only when the provider
   # resolved far enough to know it, so a handler can rely on the key being
@@ -355,11 +352,7 @@ defmodule Amur.Controller do
   defp normalize_session_params(session_params), do: session_params
 
   defp strategy_session_params(session_params, strategy) do
-    uses_map? =
-      strategy in [Assent.Strategy.OAuth2, Assent.Strategy.OIDC, Telegram] or
-        Enum.any?(strategy_behaviours(strategy), fn behaviour ->
-          behaviour in [Assent.Strategy.OAuth2.Base, Assent.Strategy.OIDC.Base]
-        end)
+    uses_map? = strategy == Telegram or strategy_family(strategy) == :oauth2
 
     if uses_map?, do: normalize_session_params(session_params), else: session_params
   end
@@ -369,11 +362,10 @@ defmodule Amur.Controller do
   # and reads both keys directly, so a session missing either (for example one
   # started before Assent 0.4 stored the token) must fail here rather than raise.
   defp validate_session_params(session_params, strategy) do
-    oauth1? =
-      strategy == Assent.Strategy.OAuth or
-        Assent.Strategy.OAuth.Base in strategy_behaviours(strategy)
-
-    keys = if oauth1?, do: [:oauth_token, :oauth_token_secret], else: [:state]
+    keys =
+      if strategy_family(strategy) == :oauth1,
+        do: [:oauth_token, :oauth_token_secret],
+        else: [:state]
 
     Enum.reduce_while(keys, :ok, fn key, :ok ->
       case validate_session_param(session_params, key) do
@@ -381,6 +373,25 @@ defmodule Amur.Controller do
         error -> {:halt, error}
       end
     end)
+  end
+
+  # Classifies a strategy as OAuth 1.0 (`:oauth1`), OAuth 2.0 or OIDC
+  # (`:oauth2`), or anything else (`:other`, such as Telegram). Custom
+  # strategies built on Assent's strategy bases are classified by behaviour.
+  defp strategy_family(strategy) do
+    behaviours = strategy_behaviours(strategy)
+
+    cond do
+      strategy == Assent.Strategy.OAuth or Assent.Strategy.OAuth.Base in behaviours ->
+        :oauth1
+
+      strategy in [Assent.Strategy.OAuth2, Assent.Strategy.OIDC] or
+          Enum.any?(behaviours, &(&1 in [Assent.Strategy.OAuth2.Base, Assent.Strategy.OIDC.Base])) ->
+        :oauth2
+
+      true ->
+        :other
+    end
   end
 
   # Inspect persisted behaviour metadata inside the span, after resolution.

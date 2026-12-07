@@ -21,25 +21,35 @@ config :amur,
 
 | Key | Required | Description |
 |---|---|---|
-| `base_url` | no | Base URL used to build the `redirect_uri` (`#{base_url}/auth/:provider/callback`). Defaults to `""`. |
+| `base_url` | no | Base URL used to build the `redirect_uri` (`#{base_url}<mount>/:provider/callback`, where `<mount>` is where `Amur.Router` is mounted, normally `/auth`). Defaults to `""`. |
 | `providers` | yes | Keyword list of provider configurations. Each key is a provider name, each value is either a keyword list of credentials or a custom provider module. |
 | `app_name` | no | Name shown in the sign-in page heading and title. Defaults to `"your account"`. |
-| `logo` | no | Logo shown above the heading: `{:path, url}`, `{:file, path}`, `{:svg, markup}`, or a bare string. See [Logo](sign_in_page.html#logo). Defaults to the first provider's icon. |
+| `logo` | no | Logo shown above the heading: `{:path, url}`, `{:file, path}`, `{:svg, markup}`, or a bare string. See [Logo](sign_in_page.html#logo). Defaults to no logo. |
 | `on_success` | yes | A `{module, function, args}` MFA tuple or a function capture of arity 2, called with `(conn, %{user: normalized_user, token: token})`. |
 | `on_failure` | no | Same format as `on_success`, called with `(conn, reason)`. Defaults to a redirect to `/`. |
 
 ## `:base_url`
 
-`:base_url` is the only thing that determines the redirect URI Amur sends to
-the provider:
+The redirect URI Amur sends to the provider is `:base_url` followed by the
+path `Amur.Router` is mounted at:
 
 ```
 #{base_url}/auth/#{provider}/callback
 ```
 
-It must match the callback URL you registered with the provider, including
-scheme, host, port, and any path prefix. In development this is usually
-`http://localhost:4000`; in production it is your public origin.
+The mount path is the full path your application routes to `Amur.Router`,
+including any outer routers. With `forward "/login", Amur.Router` it is
+`/login`; with `forward "/auth", Amur.Router` inside a router forwarded at
+`/api`, it is `/api/auth`. You don't repeat these paths in `:base_url`.
+A router mounted at the root (`forward "/", to: Amur.Router`) is treated as
+`/auth`; set `redirect_uri` for each provider in that case.
+
+`:base_url` is your public origin: scheme, host and port. Add a path to it
+only when a reverse proxy strips that path before the request reaches your
+application, because the application never sees it. In development this is
+usually `http://localhost:4000`.
+
+The resulting URL must match the callback URL you registered with the provider.
 
 If `:base_url` is left at its default of `""`, the redirect URI becomes a
 relative path like `/auth/github/callback`, which providers will reject.
@@ -47,8 +57,7 @@ relative path like `/auth/github/callback`, which providers will reject.
 ## `:providers`
 
 `:providers` is a keyword list. The order matters: the sign-in page lists
-providers in the order they are declared, and the first provider with an icon
-supplies the page's fallback logo.
+providers in the order they are declared.
 
 Each value is either:
 
