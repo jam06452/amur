@@ -9,13 +9,18 @@ defmodule Amur.Met.Collector do
               do: [:amur, phase, terminal]
 
   def start_link(opts) do
-    retention = Keyword.validate!(opts, retention: 60)[:retention]
+    opts = Keyword.validate!(opts, retention: 60, event_clock: &System.system_time/1)
+    retention = opts[:retention]
+
+    unless is_function(opts[:event_clock], 1) do
+      raise ArgumentError, "expected :event_clock to be a function of arity 1"
+    end
 
     unless is_integer(retention) and retention >= 0 do
       raise ArgumentError, "expected :retention to be a non-negative number of minutes"
     end
 
-    GenServer.start_link(__MODULE__, retention, name: __MODULE__)
+    GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
   def snapshot(from, until, filter, include_current) do
@@ -28,7 +33,7 @@ defmodule Amur.Met.Collector do
   end
 
   @impl true
-  def init(retention) do
+  def init(opts) do
     Process.flag(:trap_exit, true)
     table = :ets.new(__MODULE__, [:set, :public, write_concurrency: true])
     handler = {__MODULE__, self()}
@@ -38,7 +43,8 @@ defmodule Amur.Met.Collector do
     state = %{
       table: table,
       handler: handler,
-      retention: retention,
+      retention: opts[:retention],
+      event_clock: opts[:event_clock],
       registry: nil,
       covered_from: now,
       confirmed: now,
@@ -70,7 +76,9 @@ defmodule Amur.Met.Collector do
     end
 
     # A previous attach can reach the new registry while its predecessor is exiting.
-    case :telemetry.attach_many(state.handler, @events, &__MODULE__.handle_event/4, state.table) do
+    config = {state.table, state.event_clock}
+
+    case :telemetry.attach_many(state.handler, @events, &__MODULE__.handle_event/4, config) do
       :ok -> :ok
       {:error, :already_exists} -> :ok
     end
@@ -103,8 +111,8 @@ defmodule Amur.Met.Collector do
   defp registry_alive?(%{registry: {pid, _ref}}), do: Process.alive?(pid)
   defp registry_alive?(_state), do: false
 
-  def handle_event([:amur, phase, terminal], measurements, metadata, table) do
-    completed_at = System.system_time(:second)
+  def handle_event([:amur, phase, terminal], measurements, metadata, {table, event_clock}) do
+    completed_at = event_clock.(:second)
     record(table, completed_at, phase, terminal, measurements, metadata)
   end
 

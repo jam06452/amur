@@ -38,8 +38,18 @@ defmodule Amur.Met do
     %{id: __MODULE__, start: {__MODULE__, :start_link, [opts]}}
   end
 
-  @doc "Starts the local metrics collector."
+  @doc """
+  Starts the local metrics collector.
+
+  A demo can supply `:event_clock`, a function that returns Unix time when
+  called with `:second`, to record fixtures into historical minutes. It runs
+  in the telemetry emitter. Retention and coverage still use the system clock.
+  """
   def start_link(opts \\ []), do: Collector.start_link(opts)
+
+  @doc "Returns the running local collector process, or nil when collection is disabled."
+  @spec collector_pid() :: pid() | nil
+  def collector_pid, do: Process.whereis(Collector)
 
   @doc "Returns one point per selected provider."
   def summary(opts), do: query(Keyword.validate!(opts, @query_keys), :summary)

@@ -123,20 +123,23 @@ defmodule Amur.Met.Bucket do
     {estimates, overflow} =
       Enum.map_reduce([p10: 10, p50: 50, p99: 99], [], fn {key, percent}, overflow ->
         case estimate(cumulative, count, percent) do
-          :overflow -> {{key, List.last(@bounds_ms)}, [key | overflow]}
-          bound -> {{key, bound}, overflow}
+          {bound, true} -> {{key, bound}, [key | overflow]}
+          {bound, false} -> {{key, bound}, overflow}
         end
       end)
 
     Map.new([count: count, overflow: Enum.reverse(overflow)] ++ estimates)
   end
 
-  defp estimate(_cumulative, 0, _percent), do: nil
+  def estimate(_cumulative, 0, _percent), do: {nil, false}
 
-  defp estimate(cumulative, count, percent) do
+  def estimate(cumulative, count, percent) do
     rank = div(percent * count + 99, 100)
     index = Enum.find_index(cumulative, &(&1 >= rank))
-    Enum.at(@bounds_ms, index, :overflow)
+    case Enum.at(@bounds_ms, index) do
+      nil -> {List.last(@bounds_ms), true}
+      bound -> {bound, false}
+    end
   end
 
   defp value(row, field), do: elem(row, Map.fetch!(@positions, field) - 1)
