@@ -136,6 +136,7 @@ defmodule Amur.Met.Bucket do
   def estimate(cumulative, count, percent) do
     rank = div(percent * count + 99, 100)
     index = Enum.find_index(cumulative, &(&1 >= rank))
+
     case Enum.at(@bounds_ms, index) do
       nil -> {List.last(@bounds_ms), true}
       bound -> {bound, false}
