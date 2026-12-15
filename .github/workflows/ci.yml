@@ -6,9 +6,8 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Every Monday at 06:00 UTC, to catch advisories and dependency drift
-    # against unchanged code.
-    - cron: "0 6 * * 1"
+    # Daily at 06:00 UTC to catch advisories and dependency drift.
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
