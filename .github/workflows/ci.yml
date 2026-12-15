@@ -6,43 +6,92 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Daily at 06:00 UTC to catch advisories and dependency drift.
     - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ci:
-    name: mix ci
-    runs-on: ubuntu-latest
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Elixir 1.18 / OTP 27
+            elixir: "1.18"
+            otp: "27"
+            task: test
+          - name: Elixir 1.19 / OTP 28
+            elixir: "1.19"
+            otp: "28"
+            task: test
+          - name: mix ci
+            elixir: "1.20"
+            otp: "29"
+            task: ci
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Elixir
-        uses: erlef/setup-beam@v1
+      - uses: erlef/setup-beam@v1
+        id: beam
         with:
-          elixir-version: "1.18"
-          otp-version: "27"
+          elixir-version: ${{ matrix.elixir }}
+          otp-version: ${{ matrix.otp }}
 
-      - name: Cache deps and build
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: |
             deps
             _build
-          key: ${{ runner.os }}-mix-${{ hashFiles('mix.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-mix-
+          key: ubuntu-24.04-${{ runner.arch }}-mix-${{ steps.beam.outputs.elixir-version }}-${{ steps.beam.outputs.otp-version }}-${{ hashFiles('mix.lock') }}
 
-      - name: Install dependencies
-        run: mix deps.get
+      - run: mix deps.get --check-locked
 
-      - name: Check for retired or vulnerable dependencies
-        run: mix hex.audit
+      - run: mix deps.unlock --check-unused
+        if: matrix.task == 'ci'
 
-      - name: Run mix ci
-        run: mix ci
+      - run: mix ${{ matrix.task }}
+
+      - run: mix hex.audit
+        if: ${{ !cancelled() && matrix.task == 'ci' }}
+
+  package:
+    name: Docs and Hex package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+
+      - run: mix deps.get --check-locked
+      - run: mix docs --warnings-as-errors
+      - run: mix hex.build --unpack --output "$RUNNER_TEMP/amur"
+      - name: Render the packaged sign-in page without Igniter
+        run: elixir .github/package_consumer.exs "$RUNNER_TEMP/amur"
+
+  latest:
+    name: Latest compatible dependencies
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+
+      - run: mix deps.update --all
+      - run: mix test

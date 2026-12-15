@@ -14,6 +14,20 @@ defmodule Amur.MetTest do
     %{pid: pid, table: state.table, now: now, from: from}
   end
 
+  test "reports the collector PID only while it is running", %{pid: pid} do
+    assert Met.collector_pid() == pid
+    stop_supervised!(Met)
+    assert Met.collector_pid() == nil
+  end
+
+  test "rejects an event clock with the wrong arity" do
+    stop_supervised!(Met)
+
+    assert_raise ArgumentError, "expected :event_clock to be a function of arity 1", fn ->
+      Met.start_link(event_clock: fn -> 0 end)
+    end
+  end
+
   test "rolls up weighted latency, empty intervals and overflow", %{table: table, from: from} do
     for _ <- 1..5, do: record(table, from + 59, :callback, :ok, 5)
     for _ <- 1..95, do: record(table, from + 60, :callback, :ok, 750)

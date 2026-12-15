@@ -14,6 +14,7 @@ defmodule Amur.MixProject do
       aliases: aliases(),
       cli: cli(),
       elixirc_options: [warnings_as_errors: true],
+      test_coverage: [summary: [threshold: 100]],
       dialyzer: [plt_add_apps: [:mix]],
       deps: deps(),
       package: package(),
@@ -100,7 +101,7 @@ defmodule Amur.MixProject do
     [
       {:"test.coverage", ["test --cover"]},
       ci: [
-        "test",
+        "test.coverage",
         "credo --strict",
         "format --check-formatted",
         "deps.audit",
