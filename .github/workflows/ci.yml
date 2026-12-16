@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      dependencies_only:
+        description: Run only dependency checks
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,9 +22,53 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  classify-autofix:
+    name: Check dependency-only push scope
+    if: >-
+      github.event_name == 'push' &&
+      (startsWith(github.event.head_commit.message, 'Amur CI autofix:') ||
+       contains(github.event.head_commit.message, 'CI-Check: dependencies'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      dependencies_only: ${{ steps.scope.outputs.dependencies_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          parents=$(git show -s --format=%P HEAD)
+          if [[ "$parents" != "$BEFORE" ]]; then
+            exit 0
+          fi
+
+          subject=$(git show -s --format=%s HEAD)
+          trailers=$(git show -s --format=%B HEAD | git interpret-trailers --parse)
+          changes=$(git diff --name-status --no-renames "$BEFORE" HEAD)
+
+          if [[ "$changes" == $'M\tmix.lock' &&
+                "$subject" == 'Amur CI autofix:'* &&
+                "$trailers" =~ (^|$'\n')CI-Run-ID:\ [0-9]+($|$'\n') ]]; then
+            echo "dependencies_only=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$changes" == $'M\t.github/workflows/ci.yml' &&
+                  "$trailers" =~ (^|$'\n')CI-Check:\ dependencies($|$'\n') ]]; then
+            echo "dependencies_only=true" >> "$GITHUB_OUTPUT"
+          fi
+
   ci:
     name: ${{ matrix.name }}
-    if: github.event_name != 'schedule'
+    needs: classify-autofix
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'push' && needs.classify-autofix.outputs.dependencies_only != 'true') ||
+       github.event_name == 'pull_request' ||
+       (github.event_name == 'workflow_dispatch' && !inputs.dependencies_only))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -64,7 +113,12 @@ jobs:
 
   package:
     name: Docs and Hex package
-    if: github.event_name != 'schedule'
+    needs: classify-autofix
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'push' && needs.classify-autofix.outputs.dependencies_only != 'true') ||
+       github.event_name == 'pull_request' ||
+       (github.event_name == 'workflow_dispatch' && !inputs.dependencies_only))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -81,8 +135,12 @@ jobs:
         run: elixir .github/package_consumer.exs "$RUNNER_TEMP/amur"
 
   dependencies:
-    name: Daily dependency checks
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    name: Dependency checks
+    needs: classify-autofix
+    if: >-
+      !cancelled() &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+       needs.classify-autofix.outputs.dependencies_only == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -93,5 +151,12 @@ jobs:
           otp-version: "29"
 
       - run: mix deps.get --check-locked
+        id: fetch-deps
       - run: mix hex.audit
       - run: mix deps.audit
+        if: ${{ !cancelled() && steps.fetch-deps.outcome == 'success' }}
+
+      - run: mix deps.unlock --check-unused
+        if: >-
+          !cancelled() && steps.fetch-deps.outcome == 'success' &&
+          (inputs.dependencies_only || needs.classify-autofix.outputs.dependencies_only == 'true')
